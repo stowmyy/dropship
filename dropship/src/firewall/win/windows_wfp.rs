@@ -19,18 +19,18 @@ fn guid_equal(a: wfp::GUID, b: wfp::GUID) -> bool {
 
 pub struct WfpConnection {
     pub handle: FilterEngine,
+    persistent: bool,
 }
 
 impl WfpConnection {
     pub fn new(persistent: bool) -> io::Result<Self> {
-        let handle = {
-            match persistent {
-                false => FilterEngineBuilder::default().dynamic().open(),
-                true => FilterEngineBuilder::default().open(),
-            }?
-        };
+        let handle = if persistent {
+            FilterEngineBuilder::default().open()
+        } else {
+            FilterEngineBuilder::default().dynamic().open()
+        }?;
 
-        Ok(Self { handle })
+        Ok(Self { handle, persistent })
     }
 
     // NOTE currently this creates a single rule app1 or app2. syd2 or gen.
@@ -77,21 +77,37 @@ impl WfpConnection {
 
         // write new provider and sublayer
         {
-            let provider = ProviderBuilder::default()
+            let provider = {
+                let mut provider = ProviderBuilder::default()
                 .guid(DROPSHIP_V3_WFP_PROVIDER_GUID)
                 .name(provider_name)
                 .description(provider_description)
                 // .persistent() // REVIEW
                 // .service_name(service)
-            ;
+                ;
 
-            let sublayer = SubLayerBuilder::default()
-                .guid(DROPSHIP_V3_WFP_SUBLAYER_GUID)
-                .provider(DROPSHIP_V3_WFP_PROVIDER_GUID)
-                .weight(u16::MAX) // REVIEW
-                // .persistent() // REVIEW
-                .name(sublayer_name)
-                .description(sublayer_description);
+                if self.persistent {
+                    provider = provider.persistent();
+                }
+
+                provider
+            };
+
+            let sublayer = {
+                let mut sublayer = SubLayerBuilder::default()
+                    .guid(DROPSHIP_V3_WFP_SUBLAYER_GUID)
+                    .provider(DROPSHIP_V3_WFP_PROVIDER_GUID)
+                    .weight(u16::MAX) // REVIEW
+                    // .persistent() // REVIEW
+                    .name(sublayer_name)
+                    .description(sublayer_description);
+
+                if self.persistent {
+                    sublayer = sublayer.persistent();
+                }
+
+                sublayer
+            };
 
             provider.add(&transaction)?;
             sublayer.add(&transaction)?;
@@ -121,6 +137,11 @@ impl WfpConnection {
                 .action(ActionType::Block)
                 .sublayer(DROPSHIP_V3_WFP_SUBLAYER_GUID)
                 .provider(DROPSHIP_V3_WFP_PROVIDER_GUID);
+
+            if self.persistent {
+                filter_v4 = filter_v4.lifetime(wfp::FilterLifetime::Persistent);
+                filter_v6 = filter_v6.lifetime(wfp::FilterLifetime::Persistent);
+            }
 
             // add paths to condition
             for path in paths {
@@ -213,9 +234,10 @@ pub fn delete_dropship_wfp(transaction: &Transaction) -> io::Result<()> {
         };
 
         for id in dropship_filters {
-            if let Err(e) = delete_filter(&transaction, id) {
-                log::error!("{}", e);
-            };
+            // if let Err(e) = delete_filter(&transaction, id) {
+            //     log::error!("{}", e);
+            // };
+            delete_filter(&transaction, id)?;
         }
     }
 
@@ -242,9 +264,10 @@ pub fn delete_dropship_wfp(transaction: &Transaction) -> io::Result<()> {
         };
 
         for guid in dropship_sublayers {
-            if let Err(e) = delete_sublayer(&transaction, &guid) {
-                log::error!("{}", e);
-            };
+            // if let Err(e) = delete_sublayer(&transaction, &guid) {
+            //     log::error!("{}", e);
+            // };
+            delete_sublayer(&transaction, &guid)?;
         }
     }
 

@@ -1,89 +1,115 @@
 [package]
 name = "dropship"
-version = "3.0.6"
+version = "3.0.7"
 edition = "2024"
 
 [dependencies]
-bitflags = { version = "2.12.1", default-features = false, features = [
+anyhow = { version = "1.0.103" }
+bitflags = {
+  version = "2.12.1",
+  default-features = false,
+  features = [
     "serde",
-] }
-eframe = { version = "0.36.1", default-features = false, features = [
+  ]
+}
+chrono-humanize = { version = "0.2.3" }
+eframe = {
+  version = "0.36.1",
+  default-features = false,
+  features = [
     "accesskit",
     # "default_fonts",
     "glow",
     "persistence",
-] }
-reqwest = { version = "0.13.4", features = ["json"] }
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = { version = "1.0.150" }
+  ]
+}
 egui_extras = { version = "0.36.1", features = ["image", "svg"] }
 image = { version = "0.25.10", features = ["png"] }
-# dotenvy = { version = "0.15.7", default-features = false }
-surge-ping = { version = "0.9.0" }
-rand = { version = "0.10.1" }
-tokio = { version = "1", features = [
-    "time",
-    "rt-multi-thread",
-    "macros",
-    "fs",
-] }
+ipnet = { version = "2.12.1" }
 log = { version = "0.4.32" }
-sysinfo = { version = "0.39.5", default-features = false, features = [
-    "system",
-] }
+rand = { version = "0.10.1" }
+reqwest = { version = "0.13.4", features = ["json"] }
+rfd = { version = "0.17.2" }
 semver = { version = "1.0.28" }
-chrono-humanize = { version = "0.2.3" }
-anyhow = { version = "1.0.103" }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.150" }
 # thiserror = { version = "2.0.18" }
 strum = { version = "0.28.0", features = ["derive"] }
-rfd = { version = "0.17.2" }
+# dotenvy = { version = "0.15.7", default-features = false }
+surge-ping = { version = "0.9.0" }
+sysinfo = {
+  version = "0.39.5",
+  default-features = false,
+  features = [
+    "system",
+  ]
+}
+tokio = {
+  version = "1",
+  features = [
+    "fs",
+    "macros",
+    "rt-multi-thread",
+    "time",
+  ]
+}
 wfp = { version = "0.2.0" }
-ipnet = { version = "2.12.1" }
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-chrono = { version = "0.4", default-features = false, features = [
-    "alloc",
-    "clock",
-    "serde",
-] }
-
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-chrono = { version = "0.4", default-features = false, features = [
-    "alloc",
-    "clock",
-    "wasmbind",
-    "serde",
-] }
 
 [build-dependencies]
 embed-resource = "3.0.11"
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+chrono = {
+  version = "0.4",
+  default-features = false,
+  features = [
+    "alloc",
+    "clock",
+    "serde",
+  ]
+}
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+chrono = {
+  version = "0.4",
+  default-features = false,
+  features = [
+    "alloc",
+    "clock",
+    "serde",
+    "wasmbind",
+  ]
+}
+
 [target.'cfg(target_os = "windows")'.dependencies]
+scopeguard = { version = "1.2.0" }
 # windows_firewall = "0.8.0"
 # REVIEW
-windows = { version = "0.62.2", features = [
+windows = {
+  version = "0.62.2",
+  features = [
+    "Win32_Foundation",
     "Win32_NetworkManagement_WindowsFirewall",
     "Win32_System_Com",
     "Win32_System_Ole",
-    "Win32_Foundation",
-] }
-scopeguard = { version = "1.2.0" }
+  ]
+}
 
 [profile.release]
 opt-level = "z"
-lto = "fat"
-codegen-units = 1
-panic = "abort"
 strip = "symbols"
+lto = "fat"
+panic = "abort"
+codegen-units = 1
 
 # Get-ChildItem .\assets -File -Recurse |     Sort-Object Length -Descending |     Select-Object -First 20 |     Select-Object @{Name="MiB";Expression={[math]::Round($_.Length / 1MB, 2)}}, FullName
 
-#  MiB FullName
+# MiB FullName
 #  --- --------
 # 4.34 S:\dropship_v3\dropship\assets\fonts\RelaxedTypingMonoJP\RelaxedTypingMonoJP-Light.ttf
 # 4.32 S:\dropship_v3\dropship\assets\fonts\RelaxedTypingMonoJP\RelaxedTypingMonoJP-Regular.ttf
 #  4.3 S:\dropship_v3\dropship\assets\fonts\RelaxedTypingMonoJP\RelaxedTypingMonoJP-Medium.ttf
-#  4.3 S:\dropship_v3\dropship\assets\fonts\RelaxedTypingMonoJP\RelaxedTypingMonoJP-Bold.ttf   
+#  4.3 S:\dropship_v3\dropship\assets\fonts\RelaxedTypingMonoJP\RelaxedTypingMonoJP-Bold.ttf
 # 4.29 S:\dropship_v3\dropship\assets\fonts\RelaxedTypingMonoJP\RelaxedTypingMonoJP-Black.ttf
 # 3.11 S:\dropship_v3\dropship\assets\fonts\JuliaMono-Medium.ttf
 # 0.45 S:\dropship_v3\dropship\assets\images\hero-bg.png
